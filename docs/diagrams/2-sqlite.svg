@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="733" viewBox="0 0 1200 733" role="img" aria-labelledby="title"><title id="title">工作区的 12 张表与主要关联</title>
+<style>text{font-family:'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif}.m{font-family:Consolas,'Cascadia Mono','Microsoft YaHei',monospace}</style>
+<rect x="1" y="1" width="1198" height="731" rx="18" fill="#f7fafc" stroke="#d4e1e9" stroke-width="2"/>
+<text x="30" y="39" text-anchor="start" font-size="22" font-weight="700" fill="#112e45" class="t">02   /   工作区的 12 张表与主要关联</text>
+<text x="1168" y="38" text-anchor="end" font-size="17" font-weight="600" fill="#4b6375" class="m">Tanze    ·    ARCHITECTURE</text>
+<path d="M30 60H1170" fill="none" stroke="#d6e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="30" y="100" text-anchor="start" font-size="21" font-weight="700" fill="#04796d" class="t">模板数据   /   内置目录或外部模板库</text>
+<rect x="30" y="122" width="330" height="82" rx="12" fill="#e2f5ef" stroke="#88cfc0" stroke-width="2"/>
+<text x="195.0" y="157.0" text-anchor="middle" font-size="24" font-weight="700" fill="#04796d" class="m">pipelines</text>
+<text x="195.0" y="187.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">name  ·  tasks_json</text>
+<rect x="435" y="122" width="330" height="82" rx="12" fill="#e2f5ef" stroke="#88cfc0" stroke-width="2"/>
+<text x="600.0" y="157.0" text-anchor="middle" font-size="24" font-weight="700" fill="#04796d" class="m">workers</text>
+<text x="600.0" y="187.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">kind  +  action  ·  handler</text>
+<rect x="840" y="122" width="330" height="82" rx="12" fill="#e2f5ef" stroke="#88cfc0" stroke-width="2"/>
+<text x="1005.0" y="157.0" text-anchor="middle" font-size="24" font-weight="700" fill="#04796d" class="m">worker_profiles</text>
+<text x="1005.0" y="187.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">kind  +  action  ·  profile_id</text>
+<rect x="840" y="259" width="330" height="82" rx="12" fill="#e2f5ef" stroke="#88cfc0" stroke-width="2"/>
+<text x="1005.0" y="294.0" text-anchor="middle" font-size="24" font-weight="700" fill="#04796d" class="m">profiles</text>
+<text x="1005.0" y="324.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">id  ·  agent  ·  model  ·  env_json</text>
+<rect x="435" y="259" width="330" height="82" rx="12" fill="#e2f5ef" stroke="#88cfc0" stroke-width="2"/>
+<text x="600.0" y="294.0" text-anchor="middle" font-size="24" font-weight="700" fill="#04796d" class="m">profile_resources</text>
+<text x="600.0" y="324.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">profile_id  ·  resource_id  ·  position</text>
+<rect x="30" y="259" width="330" height="82" rx="12" fill="#e2f5ef" stroke="#88cfc0" stroke-width="2"/>
+<text x="195.0" y="294.0" text-anchor="middle" font-size="24" font-weight="700" fill="#04796d" class="m">resources</text>
+<text x="195.0" y="324.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">id  ·  kind  ·  content 或 path</text>
+<path d="M360 163 L434 163" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M434 163L422.52967283806845 169.11813654622506L422.52967283806845 156.88186345377494Z" fill="#04796d"/>
+<path d="M840 163 L766 163" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M766 163L777.4703271619316 156.88186345377494L777.4703271619316 169.11813654622506Z" fill="#04796d"/>
+<path d="M1005 204 L1005 257" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M1005 257L998.8818634537749 245.52967283806842L1011.1181365462251 245.52967283806842Z" fill="#04796d"/>
+<path d="M765 300 L839 300" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M839 300L827.5296728380684 306.11813654622506L827.5296728380684 293.88186345377494Z" fill="#04796d"/>
+<path d="M435 300 L361 300" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M361 300L372.47032716193155 293.88186345377494L372.47032716193155 306.11813654622506Z" fill="#04796d"/>
+<text x="600" y="237" text-anchor="middle" font-size="20" font-weight="600" fill="#04796d" class="t">每个 OpenCode Worker 绑定一套配置</text>
+<path d="M30 374H1170" fill="none" stroke="#c7d9e4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="30" y="416" text-anchor="start" font-size="21" font-weight="700" fill="#245bb5" class="t">运行数据   /   当前工作区</text>
+<rect x="30" y="438" width="330" height="82" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
+<text x="195.0" y="473.0" text-anchor="middle" font-size="24" font-weight="700" fill="#245bb5" class="m">run_catalog</text>
+<text x="195.0" y="503.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">path  ·  name</text>
+<rect x="435" y="438" width="330" height="82" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
+<text x="600.0" y="473.0" text-anchor="middle" font-size="24" font-weight="700" fill="#245bb5" class="m">run</text>
+<text x="600.0" y="503.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">config  ·  fingerprint  ·  state</text>
+<rect x="840" y="438" width="330" height="82" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
+<text x="1005.0" y="473.0" text-anchor="middle" font-size="24" font-weight="700" fill="#245bb5" class="m">tasks</text>
+<text x="1005.0" y="503.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">id  ·  definition  ·  state  ·  result</text>
+<rect x="840" y="574" width="330" height="82" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
+<text x="1005.0" y="609.0" text-anchor="middle" font-size="24" font-weight="700" fill="#245bb5" class="m">attempts</text>
+<text x="1005.0" y="639.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">task_id  +  number  ·  state</text>
+<rect x="435" y="574" width="330" height="82" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
+<text x="600.0" y="609.0" text-anchor="middle" font-size="24" font-weight="700" fill="#245bb5" class="m">attempt_definitions</text>
+<text x="600.0" y="639.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">definition  ·  handler  ·  profile_hash</text>
+<rect x="30" y="574" width="330" height="82" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
+<text x="195.0" y="609.0" text-anchor="middle" font-size="24" font-weight="700" fill="#245bb5" class="m">files</text>
+<text x="195.0" y="639.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">task_id  +  number  ·  path</text>
+<path d="M360 479 L434 479" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M434 479L422.52967283806845 485.11813654622506L422.52967283806845 472.88186345377494Z" fill="#245bb5"/>
+<path d="M765 479 L839 479" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M839 479L827.5296728380684 485.11813654622506L827.5296728380684 472.88186345377494Z" fill="#245bb5"/>
+<path d="M1005 574 L1005 521" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M1005 521L1011.1181365462251 532.4703271619316L998.8818634537749 532.4703271619316Z" fill="#245bb5"/>
+<path d="M765 615 L839 615" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M839 615L827.5296728380684 621.1181365462251L827.5296728380684 608.8818634537749Z" fill="#245bb5"/>
+<path d="M195 574 L195 547 L888 547 L888 573" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M888 573L881.8818634537749 561.5296728380684L894.1181365462251 561.5296728380684Z" fill="#245bb5"/>
+<text x="30" y="705" text-anchor="start" font-size="20" font-weight="500" fill="#4b6375" class="t">实线指向被引用的表（DDL 声明的外键）。虚线表示应用层关联。字段仅列关键项。</text>
+</svg>

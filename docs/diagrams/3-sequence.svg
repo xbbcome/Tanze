@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="697" viewBox="0 0 1200 697" role="img" aria-labelledby="title"><title id="title">一次成功尝试的时序</title>
+<style>text{font-family:'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif}.m{font-family:Consolas,'Cascadia Mono','Microsoft YaHei',monospace}</style>
+<rect x="1" y="1" width="1198" height="695" rx="18" fill="#f7fafc" stroke="#d4e1e9" stroke-width="2"/>
+<text x="30" y="39" text-anchor="start" font-size="22" font-weight="700" fill="#112e45" class="t">03   /   一次成功尝试的时序</text>
+<text x="1168" y="38" text-anchor="end" font-size="17" font-weight="600" fill="#4b6375" class="m">Tanze    ·    ARCHITECTURE</text>
+<path d="M30 60H1170" fill="none" stroke="#d6e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="26" y="83" width="236" height="80" rx="12" fill="#112e45" stroke="#112e45" stroke-width="2"/>
+<text x="144.0" y="117.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff" class="t">调度器</text>
+<text x="144.0" y="147.0" text-anchor="middle" font-size="18" font-weight="500" fill="#d9effa" class="t">pipeline.py</text>
+<path d="M144 164V639" fill="none" stroke="#a5b8c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<rect x="330" y="83" width="236" height="80" rx="12" fill="#e2f5ef" stroke="#88cfc0" stroke-width="2"/>
+<text x="448.0" y="117.0" text-anchor="middle" font-size="23" font-weight="700" fill="#04796d" class="t">SQLite</text>
+<text x="448.0" y="147.0" text-anchor="middle" font-size="18" font-weight="500" fill="#4b6375" class="t">workspace.sqlite3</text>
+<path d="M448 164V639" fill="none" stroke="#a5b8c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<rect x="634" y="83" width="236" height="80" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
+<text x="752.0" y="117.0" text-anchor="middle" font-size="23" font-weight="700" fill="#245bb5" class="t">Worker 子进程</text>
+<text x="752.0" y="147.0" text-anchor="middle" font-size="18" font-weight="500" fill="#4b6375" class="t">worker.py</text>
+<path d="M752 164V639" fill="none" stroke="#a5b8c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<rect x="938" y="83" width="236" height="80" rx="12" fill="#fff2df" stroke="#efbc83" stroke-width="2"/>
+<text x="1056.0" y="117.0" text-anchor="middle" font-size="23" font-weight="700" fill="#a64c12" class="t">文件系统</text>
+<text x="1056.0" y="147.0" text-anchor="middle" font-size="18" font-weight="500" fill="#4b6375" class="t">工作区目录</text>
+<path d="M1056 164V639" fill="none" stroke="#a5b8c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<path d="M144 218 L448 218" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M448 218L436.52967283806845 224.11813654622506L436.52967283806845 211.88186345377494Z" fill="#245bb5"/>
+<text x="296.0" y="206" text-anchor="middle" font-size="20" font-weight="600" fill="#245bb5" class="t">① 读取待调度任务</text>
+<path d="M144 276 L448 276" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M448 276L436.52967283806845 282.11813654622506L436.52967283806845 269.88186345377494Z" fill="#04796d"/>
+<text x="296.0" y="264" text-anchor="middle" font-size="20" font-weight="600" fill="#04796d" class="t">② 写入尝试与定义快照</text>
+<path d="M448 325 L144 325" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M144 325L155.47032716193158 318.88186345377494L155.47032716193158 331.11813654622506Z" fill="#04796d"/>
+<text x="296.0" y="313" text-anchor="middle" font-size="20" font-weight="600" fill="#04796d" class="t">事务提交后返回序号</text>
+<path d="M144 390 L752 390" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M752 390L740.5296728380684 396.11813654622506L740.5296728380684 383.88186345377494Z" fill="#245bb5"/>
+<text x="448.0" y="378" text-anchor="middle" font-size="20" font-weight="600" fill="#245bb5" class="t">③ 启动子进程，发送本次请求</text>
+<path d="M752 449 L1056 449" fill="none" stroke="#a64c12" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M1056 449L1044.5296728380683 455.11813654622506L1044.5296728380683 442.88186345377494Z" fill="#a64c12"/>
+<text x="904.0" y="437" text-anchor="middle" font-size="20" font-weight="600" fill="#a64c12" class="t">④ 写入分析产物</text>
+<path d="M752 510 L144 510" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M144 510L155.47032716193158 503.88186345377494L155.47032716193158 516.1181365462251Z" fill="#245bb5"/>
+<text x="448.0" y="498" text-anchor="middle" font-size="20" font-weight="600" fill="#245bb5" class="t">⑤ 返回 result、spawn、files</text>
+<path d="M144 570 L448 570" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M448 570L436.52967283806845 576.1181365462251L436.52967283806845 563.8818634537749Z" fill="#04796d"/>
+<text x="296.0" y="558" text-anchor="middle" font-size="20" font-weight="600" fill="#04796d" class="t">⑥ 校验并原子提交</text>
+<path d="M448 621 L144 621" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M144 621L155.47032716193158 614.8818634537749L155.47032716193158 627.1181365462251Z" fill="#04796d"/>
+<text x="296.0" y="609" text-anchor="middle" font-size="20" font-weight="600" fill="#04796d" class="t">结果和新任务可见</text>
+<text x="30" y="674" text-anchor="start" font-size="20" font-weight="500" fill="#4b6375" class="t">时间自上而下。实线表示操作，虚线表示返回。只有 DAG Worker 可返回非空 spawn。</text>
+</svg>

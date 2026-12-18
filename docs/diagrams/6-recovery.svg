@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="565" viewBox="0 0 1200 565" role="img" aria-labelledby="title"><title id="title">任务状态与恢复路径</title>
+<style>text{font-family:'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif}.m{font-family:Consolas,'Cascadia Mono','Microsoft YaHei',monospace}</style>
+<rect x="1" y="1" width="1198" height="563" rx="18" fill="#f7fafc" stroke="#d4e1e9" stroke-width="2"/>
+<text x="30" y="39" text-anchor="start" font-size="22" font-weight="700" fill="#112e45" class="t">06   /   任务状态与恢复路径</text>
+<text x="1168" y="38" text-anchor="end" font-size="17" font-weight="600" fill="#4b6375" class="m">Tanze    ·    ARCHITECTURE</text>
+<path d="M30 60H1170" fill="none" stroke="#d6e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="41" y="131" width="233" height="94" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
+<text x="157.5" y="172.0" text-anchor="middle" font-size="25" font-weight="700" fill="#245bb5" class="t">queued</text>
+<text x="157.5" y="202.0" text-anchor="middle" font-size="20" font-weight="500" fill="#4b6375" class="t">等待调度</text>
+<rect x="467" y="131" width="240" height="94" rx="12" fill="#112e45" stroke="#112e45" stroke-width="2"/>
+<text x="587.0" y="172.0" text-anchor="middle" font-size="25" font-weight="700" fill="#ffffff" class="t">running</text>
+<text x="587.0" y="202.0" text-anchor="middle" font-size="20" font-weight="500" fill="#d9effa" class="t">进程执行中</text>
+<rect x="905" y="131" width="248" height="94" rx="12" fill="#e2f5ef" stroke="#88cfc0" stroke-width="2"/>
+<text x="1029.0" y="172.0" text-anchor="middle" font-size="25" font-weight="700" fill="#04796d" class="t">succeeded</text>
+<text x="1029.0" y="202.0" text-anchor="middle" font-size="20" font-weight="500" fill="#4b6375" class="t">保留本次结果</text>
+<rect x="467" y="355" width="240" height="91" rx="12" fill="#fff2df" stroke="#efbc83" stroke-width="2"/>
+<text x="587.0" y="394.5" text-anchor="middle" font-size="25" font-weight="700" fill="#a64c12" class="t">interrupted</text>
+<text x="587.0" y="424.5" text-anchor="middle" font-size="20" font-weight="500" fill="#4b6375" class="t">本次执行中断</text>
+<rect x="905" y="355" width="248" height="91" rx="12" fill="#fff0f0" stroke="#e8b3bb" stroke-width="2"/>
+<text x="1029.0" y="394.5" text-anchor="middle" font-size="25" font-weight="700" fill="#a73a47" class="t">failed</text>
+<text x="1029.0" y="424.5" text-anchor="middle" font-size="20" font-weight="500" fill="#4b6375" class="t">失败次数达上限</text>
+<path d="M274 178 L466 178" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M466 178L454.52967283806845 184.11813654622506L454.52967283806845 171.88186345377494Z" fill="#245bb5"/>
+<text x="370" y="159" text-anchor="middle" font-size="19" font-weight="600" fill="#245bb5" class="t">依赖与额度满足</text>
+<path d="M707 178 L904 178" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M904 178L892.5296728380684 184.11813654622506L892.5296728380684 171.88186345377494Z" fill="#04796d"/>
+<text x="806" y="159" text-anchor="middle" font-size="20" font-weight="600" fill="#04796d" class="t">成功提交</text>
+<path d="M587 131 L587 94 L158 94 L158 130" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M158 130L151.88186345377494 118.52967283806842L164.11813654622506 118.52967283806842Z" fill="#245bb5"/>
+<text x="369" y="86" text-anchor="middle" font-size="18" font-weight="600" fill="#245bb5" class="t">可重试失败，设置下次可用时间</text>
+<path d="M587 225 L587 354" fill="none" stroke="#a64c12" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M587 354L580.8818634537749 342.52967283806845L593.1181365462251 342.52967283806845Z" fill="#a64c12"/>
+<text x="468" y="298" text-anchor="middle" font-size="20" font-weight="600" fill="#a64c12" class="t">停止或进程回收</text>
+<path d="M671 225 L671 271 L1029 271 L1029 354" fill="none" stroke="#a73a47" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M1029 354L1022.8818634537749 342.52967283806845L1035.118136546225 342.52967283806845Z" fill="#a73a47"/>
+<text x="864" y="261" text-anchor="middle" font-size="20" font-weight="600" fill="#a73a47" class="t">重试额度耗尽</text>
+<path d="M467 400 L158 400 L158 226" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M158 226L164.11813654622506 237.47032716193158L151.88186345377494 237.47032716193158Z" fill="#04796d"/>
+<path d="M1029 447 L1029 484 L158 484 L158 400" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="303" y="384" text-anchor="middle" font-size="19" font-weight="600" fill="#04796d" class="t">resume 重新排队</text>
+<text x="31" y="535" text-anchor="start" font-size="20" font-weight="500" fill="#4b6375" class="t">虚线表示恢复操作。异常退出后遗留的 running 任务也会回到 queued，历史尝试保留。</text>
+</svg>
