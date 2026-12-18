@@ -19,7 +19,7 @@ class HarnessTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
+        self.root = Path(temp.name).resolve()
         for path in core.REQUIRED:
             self.write(path, "project\n")
         self.write(core.HISTORY, "")

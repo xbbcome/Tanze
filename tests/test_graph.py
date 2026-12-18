@@ -24,7 +24,7 @@ class GraphEvidenceTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.source = Path(temporary.name)
+        self.source = Path(temporary.name).resolve()
         (self.source / "one.c").write_text("entry()\nleaf()\nmacro()\n", encoding="utf-8")
         (self.source / "two.c").write_text("leaf()\nentry()\n", encoding="utf-8")
 

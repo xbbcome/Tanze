@@ -2,9 +2,9 @@
 
 由 `python -m harness refresh` 生成。先运行 `python -m harness status` 核对，再按任务读取[知识地图](knowledge.md) 和 [维护规范](README.md)。历史记录中的旧结论仅用于追溯。
 
-验证时间 2026-12-18T07:48:31+00:00 · unittest 72 项通过 · 记录 2
+验证时间 2026-12-18T08:46:01+00:00 · unittest 72 项通过 · 记录 3
 
-<!-- history b08ca96ad117b04280356ecb23549f2c6bd693287cdabb98aa99938c9c33bac3 -->
+<!-- history 0a8be9dd659a6362d9f816b44f3f0c34f6400fa499633086b74d438291a1fcb3 -->
 
 ## 生效的架构决策
 
@@ -16,6 +16,7 @@
 
 ## 最近变更
 
+- 2026-12-18 · 统一图谱和 Harness 测试中的 Windows 临时目录路径（GitHub Actions 的短路径与已解析的长路径比较会误判越界，使用与 CLI 一致的规范根目录）
 - 2026-12-18 · 项目更名为 Tanze（探赜），新增 python -m tanze 入口并统一文档、报告和会话标题（采用探赜的音与意区分项目品牌和调用链应用，保留原有管线与技能标识）
 - 2026-12-18 · 建立 Callchain 开发 Harness、知识地图和四项决策基线（让后续 Agent 能从源码和临时库核对当前事实，并在交付前同步验证、变更原因和历史决策）
 
