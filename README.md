@@ -156,3 +156,7 @@ python -m tanze launch --pipeline hello --out .runs\hello
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+## 许可证
+
+Tanze 采用 [MIT 许可证](LICENSE) 开源。
