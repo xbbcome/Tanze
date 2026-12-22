@@ -10,6 +10,8 @@ from unittest import mock
 from contextlib import closing
 from pathlib import Path
 
+from callchain import pipeline
+
 
 _FIXTURE = Path(__file__).with_name("pipeline_worker.py").resolve()
 _ROOT = Path(__file__).resolve().parent.parent
@@ -29,11 +31,17 @@ class PipelineTests(unittest.TestCase):
         self.cli("init", self.out)
         with closing(sqlite3.connect(self.out / "workspace.sqlite3")) as db, db:
             db.executemany("INSERT OR REPLACE INTO workers VALUES ('dag', ?, ?)", [
-                (action, str(_FIXTURE)) for action in
-                ("graph", "screen", "fanout", "merge", "ok", "cycle", "unknown")
+                (action, str(_FIXTURE)) for action in ("analyze", "ok", "cycle", "unknown")
             ])
             db.execute("INSERT INTO workers VALUES ('agent', 'fixture-review', ?)", (str(_FIXTURE),))
-            db.execute("INSERT INTO workers VALUES ('dag', 'builtin-screen', 'builtin:screen')")
+
+    def marks(self):
+        with closing(sqlite3.connect(self.out / "workspace.sqlite3")) as db:
+            return set(db.execute("SELECT task_id, number FROM risk_mark"))
+
+    def prior(self, task_id, attempt):
+        rows = json.loads((self.out / f"{task_id}.{attempt}.prior.json").read_text(encoding="utf-8"))
+        return {tuple(row) for row in rows}
 
     def command(self, *arguments):
         return [sys.executable, "-m", "callchain", *map(str, arguments)]
@@ -77,7 +85,10 @@ class PipelineTests(unittest.TestCase):
             result = self.cli(*self.run_args("parallel"))
         self.assertEqual(result["state"], "succeeded")
         tasks = {task["id"]: task for task in result["tasks"]}
-        self.assertEqual(set(tasks), {"graph", "fanout", "side", "review-0", "review-1", "review-2", "merge"})
+        self.assertEqual(set(tasks), {"analyze", "side", "review-0", "review-1", "review-2", "merge"})
+        self.assertEqual(self.marks(), {
+            ("analyze", 1), ("side", 2), ("review-0", 1), ("review-1", 1), ("review-2", 1), ("merge", 1),
+        })
         self.assertEqual(tasks["side"]["attempt"], 2)
         self.assertEqual(len(result["reports"]), 2)
         for task_id, task in tasks.items():
@@ -98,7 +109,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(peak("dag"), 1)
         self.assertEqual(peak("agent"), 2)
         attempts = {attempt["task_id"]: attempt for attempt in result["attempts"]}
-        self.assertLessEqual(attempts["fanout"]["ended"], attempts["review-0"]["started"])
+        self.assertLessEqual(attempts["analyze"]["ended"], attempts["review-0"]["started"])
+        # The failed first attempt lost its row before the second one started, not when the run ended.
+        self.assertNotIn(("side", 1), self.prior("side", 2))
         failed = next(attempt for attempt in result["attempts"] if attempt["state"] == "failed")
         self.assertNotIn("fixture stderr marker", failed["error"])
         stderr = self.out / failed["error"].split("stderr: ", 1)[1]
@@ -115,11 +128,12 @@ class PipelineTests(unittest.TestCase):
                 self.init_workspace()
                 result = self.cli(*self.run_args(issue, "--attempts", 1), code=1)
                 self.assertEqual(result["state"], "failed")
-                self.assertEqual([task["id"] for task in result["tasks"]], ["graph"])
+                self.assertEqual([task["id"] for task in result["tasks"]], ["analyze"])
                 self.assertIn(issue, result["tasks"][0]["error"])
                 with closing(sqlite3.connect(self.out / "workspace.sqlite3")) as db:
                     self.assertEqual(db.execute("SELECT result FROM tasks").fetchall(), [(None,)])
                     self.assertEqual(db.execute("SELECT * FROM files").fetchall(), [])
+                self.assertEqual(self.marks(), set())
 
     def test_worker_failure_diagnostics_keep_raw_stderr_only_on_disk(self):
         self.init_workspace()
@@ -141,9 +155,11 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(process.returncode, 130, (output, error))
         stopped = json.loads(output)
         self.assertEqual(stopped["state"], "stopped")
+        self.assertEqual(self.marks(), {("analyze", 1)})
         self.assertEqual(self.cli("resume", self.out)["state"], "succeeded")
         self.assertEqual([(task["id"], task["attempt"]) for task in self.cli("status", self.out)["tasks"]],
-                         [("graph", 1), ("merge", 2)])
+                         [("analyze", 1), ("merge", 2)])
+        self.assertEqual(self.marks(), {("analyze", 1), ("merge", 2)})
         time.sleep(2)
         self.assertFalse((self.out / "descendant-survived").exists())
 
@@ -154,11 +170,16 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("reports", self.cli("status", self.out))
         process.kill()
         process.communicate(timeout=10)
+        # A hard crash leaves the running attempt's row behind until resume.
+        self.assertIn(("merge", 1), self.marks())
         result = self.cli("resume", self.out)
         self.assertEqual(result["state"], "succeeded")
         self.assertEqual(len(result["reports"]), 2)
         self.assertEqual([attempt["state"] for attempt in result["attempts"]],
                          ["succeeded", "interrupted", "succeeded"])
+        # Resume removed the crashed attempt's row before the retried worker could read the table.
+        self.assertEqual(self.prior("merge", 2), {("analyze", 1)})
+        self.assertEqual(self.marks(), {("analyze", 1), ("merge", 2)})
         time.sleep(2)
         self.assertFalse((self.out / "descendant-survived").exists())
 
@@ -168,8 +189,40 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(result["state"], "failed")
         self.assertIn("timeout", result["tasks"][-1]["error"])
         self.assertNotIn("reports", result)
+        self.assertEqual(self.marks(), {("analyze", 1)})
         time.sleep(2)
         self.assertFalse((self.out / "descendant-survived").exists())
+
+    def test_failed_attempt_leaves_no_risk_mark(self):
+        self.init_workspace()
+        result = self.cli(*self.run_args("risk-fail", "--attempts", 1), code=1)
+        self.assertEqual(result["state"], "failed")
+        self.assertEqual([(attempt["number"], attempt["state"]) for attempt in result["attempts"]], [(1, "failed")])
+        self.assertEqual(self.marks(), set())
+
+    def test_worker_environment_follows_phase(self):
+        self.out.mkdir()
+        popen = self.enterContext(mock.patch("callchain.pipeline.subprocess.Popen"))
+        if os.name == "nt":
+            self.enterContext(mock.patch("callchain.pipeline._windows_job", return_value=lambda: None))
+        cases = [
+            (("builtin:analyze", {}), "test"), (("builtin:analyze", {"phase": "analyze"}), "test"),
+            (("builtin:analyze", {"phase": "merge"}), None), ((str(_FIXTURE), {}), None),
+        ]
+        for number, ((handler, payload), key) in enumerate(cases):
+            with self.subTest(handler=handler, payload=payload), mock.patch.dict(os.environ, {"DS-API-KEY": "test"}):
+                # Each probe needs its own ID: _Child creates the attempt log exclusively.
+                task = {"id": f"probe-{number}", "kind": "dag", "action": "analyze", "payload": payload, "deps": []}
+                child = pipeline._Child(task, 1, handler, None, {"out": str(self.out)})
+                child.close_job = lambda: None
+                try:
+                    env = popen.call_args.kwargs["env"]
+                    if key is None:
+                        self.assertNotIn("DS-API-KEY", env)
+                    else:
+                        self.assertEqual(env["DS-API-KEY"], key)
+                finally:
+                    child.close()
 
     def test_rejects_unrelated_output_directory(self):
         self.out.mkdir()

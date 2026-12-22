@@ -10,6 +10,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from . import riskmarks
+
 
 _SYSTEM_ENV = {"PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "COMSPEC", "LANG"}
 
@@ -87,12 +89,23 @@ def _environment(root, env_bindings):
     return env, tuple(credentials.values())
 
 
-def _profile_files(folder, profile, evidence):
+def _valid_context(context):
+    """The MCP command names the task's rows in the database, so the values must come from the request."""
+    return (
+        isinstance(context, dict) and set(context) == {"db", "task_id", "number", "index", "role"}
+        and all(isinstance(context[name], str) and context[name] for name in ("db", "task_id"))
+        and type(context["number"]) is int and context["number"] >= 1
+        and type(context["index"]) is int and context["index"] >= 0
+        and context["role"] in riskmarks.ROLES
+    )
+
+
+def _profile_files(folder, profile, evidence, context):
     agents = folder / "agents"
     agents.mkdir(parents=True)
     agent = agents / f"{profile['agent']}.md"
     agent.write_text(
-        "---\ndescription: Selected workspace agent\nmode: primary\n---\n\n"
+        "---\ndescription: 为本次任务选定的工作区 Agent\nmode: primary\n---\n\n"
         + "\n\n".join(profile["prompts"]), encoding="utf-8",
     )
     config = {"permissions": [{"action": "*", "resource": "*", "effect": "deny"}]}
@@ -116,12 +129,15 @@ def _profile_files(folder, profile, evidence):
     for name, server in profile["mcp"].items():
         command = server["command"]
         if command == ["{evidence}"]:
-            if evidence is None:
-                raise ValueError("Evidence MCP requires task evidence")
             snapshot = folder / "snapshot.json"
-            snapshot.write_text(json.dumps(evidence, ensure_ascii=False), encoding="utf-8")
-            command = [sys.executable, str(Path(__file__).with_name("evidence_mcp.py")),
-                       str(snapshot), str(marker)]
+            snapshot.write_text(json.dumps({
+                "shard": evidence["shard"], "screen_summary": evidence["screen"]["summary"],
+            }, ensure_ascii=False), encoding="utf-8")
+            command = [
+                sys.executable, str(Path(__file__).with_name("evidence_mcp.py")),
+                context["db"], context["task_id"], str(context["number"]), str(context["index"]),
+                context["role"], str(snapshot), str(marker),
+            ]
         servers[name] = {"type": "local", "codemode": False, "command": command,
                          "environment": blocked_env}
         for tool in server["tools"]:
@@ -133,8 +149,11 @@ def _profile_files(folder, profile, evidence):
     return path, marker
 
 
-def run_opencode(executable, profile, prompt, *, evidence=None):
+def run_opencode(executable, profile, prompt, *, evidence=None, context=None):
     """Materialize and use the selected profile once, then discard the directory."""
+    if any(server["command"] == ["{evidence}"] for server in profile["mcp"].values()):
+        if evidence is None or not _valid_context(context):
+            raise ValueError("Evidence MCP requires task evidence")
     if Path(executable).is_file():
         executable = str(Path(executable).resolve())
     else:
@@ -145,7 +164,7 @@ def run_opencode(executable, profile, prompt, *, evidence=None):
         work.mkdir()
         env, secrets = _environment(root, profile["env"])
         config_dir = Path(env["XDG_CONFIG_HOME"]) / "opencode"
-        config, marker = _profile_files(config_dir, profile, evidence)
+        config, marker = _profile_files(config_dir, profile, evidence, context)
         env.update({"OPENCODE_CONFIG": str(config), "OPENCODE_CONFIG_DIR": str(config_dir)})
         command = [executable, "run", "--standalone", "--format", "json", "--title", "Tanze task",
                    "--agent", profile["agent"], "--model", profile["model"]]
@@ -169,7 +188,7 @@ def task_prompt(payload):
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("OpenCode task requires a prompt")
     if "input" in payload:
-        prompt += "\n\nTask input (JSON):\n" + json.dumps(payload["input"], ensure_ascii=False)
+        prompt += "\n\n任务输入（JSON）：\n" + json.dumps(payload["input"], ensure_ascii=False)
     return prompt
 
 

@@ -12,7 +12,7 @@ from . import catalog, pipeline
 def _runtime_arguments(parser):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--agents", type=int, default=2)
-    parser.add_argument("--timeout", type=int, default=600, help="seconds per attempt")
+    parser.add_argument("--timeout", type=int, default=1800, help="seconds per attempt")
     parser.add_argument("--attempts", type=int, default=3)
     parser.add_argument("--catalog", type=Path)
     parser.add_argument("--opencode", type=Path)

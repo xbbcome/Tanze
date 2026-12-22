@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="733" viewBox="0 0 1200 733" role="img" aria-labelledby="title"><title id="title">工作区的 12 张表与主要关联</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="869" viewBox="0 0 1200 869" role="img" aria-labelledby="title"><title id="title">工作区的 13 张表与主要关联</title>
 <style>text{font-family:'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif}.m{font-family:Consolas,'Cascadia Mono','Microsoft YaHei',monospace}</style>
-<rect x="1" y="1" width="1198" height="731" rx="18" fill="#f7fafc" stroke="#d4e1e9" stroke-width="2"/>
-<text x="30" y="39" text-anchor="start" font-size="22" font-weight="700" fill="#112e45" class="t">02   /   工作区的 12 张表与主要关联</text>
+<rect x="1" y="1" width="1198" height="867" rx="18" fill="#f7fafc" stroke="#d4e1e9" stroke-width="2"/>
+<text x="30" y="39" text-anchor="start" font-size="22" font-weight="700" fill="#112e45" class="t">02   /   工作区的 13 张表与主要关联</text>
 <text x="1168" y="38" text-anchor="end" font-size="17" font-weight="600" fill="#4b6375" class="m">Tanze    ·    ARCHITECTURE</text>
 <path d="M30 60H1170" fill="none" stroke="#d6e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <text x="30" y="100" text-anchor="start" font-size="21" font-weight="700" fill="#04796d" class="t">模板数据   /   内置目录或外部模板库</text>
@@ -64,5 +64,10 @@
 <path d="M839 615L827.5296728380684 621.1181365462251L827.5296728380684 608.8818634537749Z" fill="#245bb5"/>
 <path d="M195 574 L195 547 L888 547 L888 573" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M888 573L881.8818634537749 561.5296728380684L894.1181365462251 561.5296728380684Z" fill="#245bb5"/>
-<text x="30" y="705" text-anchor="start" font-size="20" font-weight="500" fill="#4b6375" class="t">实线指向被引用的表（DDL 声明的外键）。虚线表示应用层关联。字段仅列关键项。</text>
+<rect x="30" y="710" width="330" height="82" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
+<text x="195.0" y="745.0" text-anchor="middle" font-size="24" font-weight="700" fill="#245bb5" class="m">risk_mark</text>
+<text x="195.0" y="775.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">task_id + number  ·  source + role</text>
+<path d="M360 751 L1005 751 L1005 657" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M1005 657L1011.1181365462251 668.4703271619316L998.8818634537749 668.4703271619316Z" fill="#245bb5"/>
+<text x="30" y="841" text-anchor="start" font-size="20" font-weight="500" fill="#4b6375" class="t">实线指向被引用的表（DDL 声明的外键）。虚线表示应用层关联。字段仅列关键项。</text>
 </svg>

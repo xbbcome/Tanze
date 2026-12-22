@@ -184,9 +184,8 @@ def _shards(graph, budget):
     yield {**empty, "edges": edges}
 
 
-def run(request):
-    """Run the graph DAG task and return the screen and fanout task definitions."""
-    config = request["config"]
+def check_config(config):
+    """Validate the run configuration and return (source, out, joern_home, budget, depth)."""
     source = Path(config["source"]).resolve(strict=True)
     out = Path(config["out"]).resolve()
     joern_home = Path(config["joern_home"]).resolve(strict=True)
@@ -200,11 +199,20 @@ def run(request):
     depth = config["depth"]
     if not 1 <= budget <= 100000 or depth < 1:
         raise ValueError("Budget must be 1–100000 bytes and depth must be positive")
+    return source, out, joern_home, budget, depth
 
+
+def build(config, out):
+    """Run Joern once, then write every shard and graph.json into out.
+
+    Returns (graph, shards, cpg) where shards is [(index, bytes)] of the written shard files.
+    """
+    source = Path(config["source"]).resolve(strict=True)
+    joern_home = Path(config["joern_home"]).resolve(strict=True)
     out.mkdir(parents=True, exist_ok=True)
     work = Path(mkdtemp(prefix="joern-", dir=out))
     shutil.copyfile(Path(__file__).with_name("joern_calls.sc"), work / "joern_calls.sc")
-    (work / "query.json").write_bytes(_json({"entry": config["entry"], "depth": depth}))
+    (work / "query.json").write_bytes(_json({"entry": config["entry"], "depth": config["depth"]}))
     _invoke(joern_home, "io.joern.joerncli.JoernParse", [
         str(source), "--language", _LANGUAGES[config["language"]], "-o", "cpg.bin",
     ], work, "parse.log")
@@ -217,31 +225,13 @@ def run(request):
         raise RuntimeError(f"Joern produced no readable call graph. See {work / 'extract.log'}") from error
     graph = _normalize(raw, config["entry"], source,
                        check_macro_locations=config["language"] in {"c", "cpp"})
-    shard_bytes = []
-    shard_files = []
-    for index, shard in enumerate(_shards(graph, budget)):
+    shards = []
+    for index, shard in enumerate(_shards(graph, config["budget"])):
         data = _json(shard)
-        shard_file = f"shards/{index}.json"
-        _write(out / shard_file, data)
-        shard_files.append(shard_file)
-        shard_bytes.append(len(data))
+        _write(out / f"shards/{index}.json", data)
+        shards.append((index, data))
+    cpg = (work / "cpg.bin").relative_to(out).as_posix()
     _write(out / "graph.json", _json({
-        **graph, "shard_count": len(shard_bytes), "shard_bytes": shard_bytes,
+        **graph, "shard_count": len(shards), "shard_bytes": [len(data) for _, data in shards], "cpg": cpg,
     }))
-    parent = request["id"]
-    screens = [
-        {"id": f"screen-{index}", "kind": "dag", "action": "screen",
-         "payload": {"index": index}, "deps": [parent]}
-        for index in range(len(shard_bytes))
-    ]
-    fanout = {
-        "id": "fanout", "kind": "dag", "action": "fanout", "payload": {},
-        "deps": [screen["id"] for screen in screens],
-    }
-    cpg_file = (work / "cpg.bin").relative_to(out).as_posix()
-    return {
-        "result": {"shard_count": len(shard_bytes), "shard_bytes": shard_bytes,
-                   "cpg": cpg_file},
-        "spawn": [*screens, fanout],
-        "files": ["graph.json", cpg_file, *shard_files],
-    }
+    return graph, shards, cpg

@@ -1,14 +1,16 @@
+from contextlib import closing
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from callchain import analysis, graph
-from callchain.builtins import HANDLERS, run_builtin, worker_env
+from callchain import analysis, graph, pipeline, riskmarks
+from callchain.builtins import worker_env
 
 
 class PluginTests(unittest.TestCase):
@@ -88,7 +90,7 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(json.loads(self.invoke(str(self.plugin)).stdout)["result"]["value"], "new")
 
     def test_request_requires_handler(self):
-        result = self.invoke(None, action="graph")
+        result = self.invoke(None, action="analyze")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
 
@@ -100,70 +102,103 @@ class PluginTests(unittest.TestCase):
                 self.assertEqual(env["SELECTED"], "chosen")
                 self.assertNotIn("DS-API-KEY", env)
                 self.assertNotIn("UNSELECTED", env)
-            self.assertIn("DS-API-KEY", worker_env("builtin:screen", None))
-            self.assertNotIn("DS-API-KEY", worker_env(str(self.plugin), None))
-            self.assertNotIn("UNSELECTED", worker_env(str(self.plugin), None))
+            self.assertIn("DS-API-KEY", worker_env("builtin:analyze", None, {}))
+            self.assertIn("DS-API-KEY", worker_env("builtin:analyze", None, {"phase": "analyze"}))
+            self.assertNotIn("DS-API-KEY", worker_env("builtin:analyze", None, {"phase": "merge"}))
+            self.assertNotIn("DS-API-KEY", worker_env(str(self.plugin), None, {}))
+            self.assertNotIn("UNSELECTED", worker_env(str(self.plugin), None, {}))
 
     def test_builtins_reference_evidence_files_and_keep_bodies_on_disk(self):
-        source = self.out / "source"
-        source.mkdir()
-        joern = self.out / "joern"
+        # The workspace must be empty when it is initialized, so it comes before source and joern.
+        out = self.out.resolve()
+        pipeline.init_workspace(out)
+        source, joern = out / "source", out / "joern"
         (joern / "lib").mkdir(parents=True)
+        source.mkdir()
+        (source / "test.c").write_text("int entry(void)\n    sink();\n    return 0;\n", encoding="utf-8")
+        tasks = ("analyze", "review-0-flow", "review-0-evidence", "merge")
+        with closing(sqlite3.connect(out / riskmarks.WORKSPACE_DB)) as db, db:
+            db.executemany("INSERT INTO attempts VALUES (?, 1, 1.0, 1.0, 'succeeded', NULL)",
+                           [(task_id,) for task_id in tasks])
         config = {
-            "source": str(source), "out": str(self.out), "joern_home": str(joern),
+            "source": str(source), "out": str(out), "joern_home": str(joern),
             "entry": "entry", "language": "c", "depth": 2, "budget": 100000,
             "opencode": "opencode",
         }
+        profile = {
+            "id": "review", "digest": "a" * 64, "model": f"{analysis.PROVIDER}/{analysis.MODEL}", "env": {},
+            "prompts": [], "mcp": {"evidence": {"command": ["{evidence}"], "tools": [
+                "evidence_snapshot", "evidence_save_risks"]}},
+        }
+        marker = "Evidence body stays on disk"
+        entry = {"name": "entry", "full_name": "entry", "signature": "int()", "file": "test.c", "line": 1}
 
         def invoke(joern_home, main_class, arguments, work, log_name):
-            (work / "cpg.bin").touch()
-            (work / "raw.json").write_text(json.dumps({
-                "entry": {"name": "entry", "full_name": "entry", "signature": "int()",
-                          "file": "test.c", "line": 1},
-                "edges": [],
-            }), encoding="utf-8")
+            if main_class.endswith("JoernParse"):
+                (work / "cpg.bin").touch()
+            else:
+                (work / "raw.json").write_text(json.dumps({"entry": entry, "edges": [{
+                    "caller": entry, "callee": None, "target_name": "sink", "target_full_name": "sink",
+                    "file": "test.c", "line": 2, "column": 5, "code": "sink();",
+                    "dispatch": "STATIC_DISPATCH", "candidates": [],
+                }]}), encoding="utf-8")
 
         def execute(task):
-            request = {**task, "config": config}
-            handler = HANDLERS[task["kind"], task["action"]]
-            if handler == "builtin:review":
-                request["profile"] = {
-                    "id": "review", "digest": "a" * 64,
-                    "model": f"{analysis.PROVIDER}/{analysis.MODEL}", "env": {},
-                }
-            return run_builtin(handler, request)
+            # The handler is given directly: the catalog registers the built-in dag/analyze.
+            request = {**task, "attempt": 1, "config": config}
+            if request["handler"] == "builtin:review":
+                request["profile"] = profile
+            return analysis.run(request)
 
-        marker = "Evidence body stays on disk"
-        screen = {"summary": marker, "judgments": [], "model": analysis.MODEL, "request_id": "fake"}
-        review = {
-            "summary": marker, "judgments": [], "model": f"{analysis.PROVIDER}/{analysis.MODEL}",
-            "mcp_evidence_read": True, "skill_loaded": True,
-        }
-        with (
-            patch.object(graph, "_invoke", side_effect=invoke),
-            patch.object(analysis, "screen_shard", return_value=screen),
-            patch.object(analysis, "launch_review", side_effect=[
-                {**review, "session_id": role} for role in analysis.ROLES
-            ]),
-        ):
-            graph_result = execute({"kind": "dag", "action": "graph", "id": "graph"})
-            screen_task, fanout_task = graph_result["spawn"]
-            screen_result = execute(screen_task)
-            fanout_result = execute(fanout_task)
-            *review_tasks, merge_task = fanout_result["spawn"]
-            review_results = [execute(task) for task in review_tasks]
-            self.assertEqual(execute(screen_task)["files"], screen_result["files"])
-            self.assertEqual(execute(review_tasks[0])["files"], review_results[0]["files"])
-            merge_result = execute(merge_task)
+        def screen(raw, edge_ids):
+            return {"summary": marker, "risks": [{"edge_id": sorted(edge_ids)[0], "category": "dangerous_api",
+                                                  "severity": "high", "confidence": "medium", "title": marker,
+                                                  "explanation": marker, "cwe": None}],
+                    "dropped": 0, "model": analysis.MODEL, "request_id": "fake"}
 
-        responses = [graph_result, screen_result, *review_results, merge_result]
+        def launch(executable, selected, shard, screen_summary, prompt, context, secrets):
+            with closing(riskmarks.open_workspace(out)) as db:
+                riskmarks.upsert_review_marks(
+                    db, task_id=context["task_id"], number=context["number"], shard=context["index"],
+                    role=context["role"], edge_ids={item["id"] for item in shard["edges"]},
+                    marks=[{"edge_id": shard["edges"][0]["id"], "category": "dangerous_api", "severity": "high",
+                            "confidence": "high", "verdict": "confirmed", "title": marker, "explanation": marker,
+                            "cwe": None}])
+            return {"summary": marker, "saved": 1, "session_id": context["role"], "model": selected["model"],
+                    "mcp_evidence_read": True, "skill_loaded": True}
+
+        with (patch.object(graph, "_invoke", side_effect=invoke),
+              patch.object(analysis, "screen_shard", side_effect=screen),
+              patch.object(analysis, "launch_review", side_effect=launch) as launched):
+            main = execute({"id": "analyze", "kind": "dag", "action": "analyze", "payload": {},
+                            "handler": "builtin:analyze"})
+            *reviews, summary = main["spawn"]
+            self.assertEqual([task["id"] for task in main["spawn"]], [
+                "review-0-flow", "review-0-evidence", "merge"])
+            self.assertEqual(summary["payload"], {"phase": "merge"})
+            review_results = [execute({**task, "handler": "builtin:review"}) for task in reviews]
+            self.assertEqual(launched.call_count, 2)
+            for task, result in zip(reviews, review_results):
+                # A finished review is reused from its provenance file and stored rows.
+                self.assertEqual(execute({**task, "handler": "builtin:review"})["files"], result["files"])
+            self.assertEqual(launched.call_count, 2)
+            merged = execute({**summary, "handler": "builtin:analyze"})
+
+        responses = [main, *review_results, merged]
         files = {file for response in responses for file in response["files"]}
         self.assertEqual(files, {
-            "graph.json", "shards/0.json", graph_result["result"]["cpg"], "screens/0.json",
+            "graph.json", "shards/0.json", main["result"]["cpg"], "screens/0.json",
             "reviews/0-flow.json", "reviews/0-evidence.json", "report.json", "report.md",
         })
+        self.assertEqual(main["files"], ["graph.json", main["result"]["cpg"], "shards/0.json", "screens/0.json"])
         for file in files:
-            self.assertTrue((self.out / file).is_file(), file)
+            self.assertTrue((out / file).is_file(), file)
         self.assertNotIn(marker, json.dumps(responses))
-        self.assertIn(marker, (self.out / "screens/0.json").read_text(encoding="utf-8"))
-        self.assertIn(marker, (self.out / "reviews/0-flow.json").read_text(encoding="utf-8"))
+        self.assertIn(marker, (out / "screens/0.json").read_text(encoding="utf-8"))
+        self.assertIn(marker, (out / "reviews/0-flow.json").read_text(encoding="utf-8"))
+        with closing(riskmarks.open_workspace(out)) as db:
+            rows = riskmarks.list_marks(db)
+        self.assertEqual([(row["source"], row["role"], row["task_id"], row["number"]) for row in rows], [
+            ("review", "evidence", "review-0-evidence", 1), ("review", "flow", "review-0-flow", 1),
+            ("screen", "screen", "analyze", 1),
+        ])

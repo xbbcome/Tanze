@@ -4,14 +4,11 @@ import os
 
 
 HANDLERS = {
-    ("dag", "graph"): "builtin:graph",
-    ("dag", "screen"): "builtin:screen",
-    ("dag", "fanout"): "builtin:fanout",
-    ("dag", "merge"): "builtin:merge",
+    ("dag", "analyze"): "builtin:analyze",
     ("agent", "review"): "builtin:review",
     ("agent", "summarize"): "builtin:opencode",
 }
-DEFAULT_TASKS = [{"id": "graph", "kind": "dag", "action": "graph", "payload": {}, "deps": []}]
+DEFAULT_TASKS = [{"id": "analyze", "kind": "dag", "action": "analyze", "payload": {}, "deps": []}]
 
 _SYSTEM_ENV = {
     "PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "SYSTEMDRIVE",
@@ -19,11 +16,11 @@ _SYSTEM_ENV = {
 }
 
 
-def worker_env(handler, profile):
+def worker_env(handler, profile, payload=None):
     sources = set(_SYSTEM_ENV)
     if handler in {"builtin:review", "builtin:opencode"}:
         sources.update(profile["env"].values())
-    elif handler == "builtin:screen":
+    elif handler == "builtin:analyze" and (payload or {}).get("phase", "analyze") == "analyze":
         sources.add("DS-API-KEY")
     if os.name == "nt":
         sources = {name.upper() for name in sources}
@@ -33,9 +30,7 @@ def worker_env(handler, profile):
 def run_builtin(handler, request):
     if handler not in HANDLERS.values():
         raise ValueError(f"Unknown built-in handler: {handler!r}")
-    if handler == "builtin:graph":
-        from .graph import run
-    elif handler == "builtin:opencode":
+    if handler == "builtin:opencode":
         from .opencode import run
     else:
         from .analysis import run

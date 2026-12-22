@@ -35,7 +35,7 @@
 <rect x="56" y="394" width="8" height="8" rx="3" fill="#245bb5" stroke="none" stroke-width="2"/>
 <text x="78" y="405" text-anchor="start" font-size="21" font-weight="500" fill="#4b6375" class="t">callchain-evidence 技能</text>
 <rect x="56" y="428" width="8" height="8" rx="3" fill="#245bb5" stroke="none" stroke-width="2"/>
-<text x="78" y="439" text-anchor="start" font-size="21" font-weight="500" fill="#4b6375" class="t">evidence MCP 与分片证据</text>
+<text x="78" y="439" text-anchor="start" font-size="21" font-weight="500" fill="#4b6375" class="t">evidence MCP：分片证据与风险点读写</text>
 <rect x="56" y="462" width="8" height="8" rx="3" fill="#245bb5" stroke="none" stroke-width="2"/>
 <text x="78" y="473" text-anchor="start" font-size="21" font-weight="500" fill="#4b6375" class="t">动态输入：分片编号和复核角色</text>
 <path d="M305 508 L305 544" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>

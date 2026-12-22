@@ -68,7 +68,7 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(json.loads(self.journal().splitlines()[-1])["unchanged"], "internal refactor only")
 
     def test_tracks_added_deleted_and_hidden_resources_ignores_runtime_and_crlf(self):
-        for path in (".runs/test/output.txt", "tests/__pycache__/test.pyc", ".tools/app.py", ".omx/state.json"):
+        for path in (".runs/test/output.txt", "tests/__pycache__/test.pyc", ".tools/app.py", ".omx/state.json", ".omc/state.json"):
             self.write(path, "ignored")
         self.write("callchain/a.py", "value = 1\r\n")
         core.perform(self.root, "check")

@@ -34,13 +34,14 @@
 <text x="448.0" y="378" text-anchor="middle" font-size="20" font-weight="600" fill="#245bb5" class="t">③ 启动子进程，发送本次请求</text>
 <path d="M752 449 L1056 449" fill="none" stroke="#a64c12" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M1056 449L1044.5296728380683 455.11813654622506L1044.5296728380683 442.88186345377494Z" fill="#a64c12"/>
-<text x="904.0" y="437" text-anchor="middle" font-size="20" font-weight="600" fill="#a64c12" class="t">④ 写入分析产物</text>
+<text x="904.0" y="437" text-anchor="middle" font-size="20" font-weight="600" fill="#a64c12" class="t">④ 写入分析产物与 risk_mark 行</text>
 <path d="M752 510 L144 510" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
 <path d="M144 510L155.47032716193158 503.88186345377494L155.47032716193158 516.1181365462251Z" fill="#245bb5"/>
 <text x="448.0" y="498" text-anchor="middle" font-size="20" font-weight="600" fill="#245bb5" class="t">⑤ 返回 result、spawn、files</text>
 <path d="M144 570 L448 570" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M448 570L436.52967283806845 576.1181365462251L436.52967283806845 563.8818634537749Z" fill="#04796d"/>
-<text x="296.0" y="558" text-anchor="middle" font-size="20" font-weight="600" fill="#04796d" class="t">⑥ 校验并原子提交</text>
+<text x="296.0" y="536" text-anchor="middle" font-size="20" font-weight="600" fill="#04796d" class="t">⑥ 校验并原子提交</text>
+<text x="296.0" y="558" text-anchor="middle" font-size="20" font-weight="600" fill="#04796d" class="t">失败时删除本次尝试的记录</text>
 <path d="M448 621 L144 621" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
 <path d="M144 621L155.47032716193158 614.8818634537749L155.47032716193158 627.1181365462251Z" fill="#04796d"/>
 <text x="296.0" y="609" text-anchor="middle" font-size="20" font-weight="600" fill="#04796d" class="t">结果和新任务可见</text>

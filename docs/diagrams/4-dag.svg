@@ -4,62 +4,46 @@
 <text x="30" y="39" text-anchor="start" font-size="22" font-weight="700" fill="#112e45" class="t">04   /   默认调用链管线   /   两个分片的例子</text>
 <text x="1168" y="38" text-anchor="end" font-size="17" font-weight="600" fill="#4b6375" class="m">Tanze    ·    ARCHITECTURE</text>
 <path d="M30 60H1170" fill="none" stroke="#d6e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
-<text x="30" y="101" text-anchor="start" font-size="21" font-weight="700" fill="#a64c12" class="t">DAG 阶段</text>
+<text x="30" y="101" text-anchor="start" font-size="21" font-weight="700" fill="#a64c12" class="t">主阶段</text>
 <text x="589" y="101" text-anchor="start" font-size="21" font-weight="700" fill="#245bb5" class="t">Agent 复核阶段</text>
-<rect x="30" y="265" width="149" height="90" rx="12" fill="#fff2df" stroke="#efbc83" stroke-width="2"/>
-<text x="104.5" y="304.0" text-anchor="middle" font-size="24" font-weight="700" fill="#a64c12" class="t">graph</text>
-<text x="104.5" y="334.0" text-anchor="middle" font-size="20" font-weight="500" fill="#4b6375" class="t">建图切片</text>
-<rect x="227" y="176" width="156" height="84" rx="12" fill="#fff2df" stroke="#efbc83" stroke-width="2"/>
-<text x="305.0" y="212.0" text-anchor="middle" font-size="22" font-weight="700" fill="#a64c12" class="t">screen-0</text>
-<text x="305.0" y="242.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">分片 0 初筛</text>
-<rect x="227" y="361" width="156" height="84" rx="12" fill="#fff2df" stroke="#efbc83" stroke-width="2"/>
-<text x="305.0" y="397.0" text-anchor="middle" font-size="22" font-weight="700" fill="#a64c12" class="t">screen-1</text>
-<text x="305.0" y="427.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">分片 1 初筛</text>
-<rect x="433" y="265" width="123" height="90" rx="12" fill="#fff2df" stroke="#efbc83" stroke-width="2"/>
-<text x="494.5" y="304.0" text-anchor="middle" font-size="23" font-weight="700" fill="#a64c12" class="t">fanout</text>
-<text x="494.5" y="334.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">生成任务</text>
+<text x="921" y="101" text-anchor="start" font-size="21" font-weight="700" fill="#a64c12" class="t">汇总阶段</text>
+<rect x="30" y="176" width="400" height="269" rx="12" fill="#fff2df" stroke="#efbc83" stroke-width="2"/>
+<text x="230.0" y="304.0" text-anchor="middle" font-size="24" font-weight="700" fill="#a64c12" class="t">analyze</text>
+<text x="230.0" y="334.0" text-anchor="middle" font-size="20" font-weight="500" fill="#4b6375" class="t">建图  ·  切片  ·  初筛  ·  派发</text>
 <rect x="921" y="265" width="112" height="90" rx="12" fill="#fff2df" stroke="#efbc83" stroke-width="2"/>
 <text x="977.0" y="304.0" text-anchor="middle" font-size="23" font-weight="700" fill="#a64c12" class="t">merge</text>
-<text x="977.0" y="334.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">汇总</text>
+<text x="977.0" y="334.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">汇总报告</text>
 <rect x="1070" y="265" width="102" height="90" rx="12" fill="#e2f5ef" stroke="#88cfc0" stroke-width="2"/>
 <text x="1121.0" y="304.0" text-anchor="middle" font-size="23" font-weight="700" fill="#04796d" class="t">报告</text>
 <text x="1121.0" y="334.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">文件</text>
-<path d="M179 310 L201 310 L201 218 L226 218" fill="none" stroke="#a64c12" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M226 218L214.52967283806842 224.11813654622506L214.52967283806842 211.88186345377494Z" fill="#a64c12"/>
-<path d="M383 218 L407 218 L407 310 L432 310" fill="none" stroke="#a64c12" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M432 310L420.52967283806845 316.11813654622506L420.52967283806845 303.88186345377494Z" fill="#a64c12"/>
-<path d="M179 310 L201 310 L201 403 L226 403" fill="none" stroke="#a64c12" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M226 403L214.52967283806842 409.11813654622506L214.52967283806842 396.88186345377494Z" fill="#a64c12"/>
-<path d="M383 403 L407 403 L407 310 L432 310" fill="none" stroke="#a64c12" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M432 310L420.52967283806845 316.11813654622506L420.52967283806845 303.88186345377494Z" fill="#a64c12"/>
 <rect x="613" y="112" width="256" height="78" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
 <text x="741.0" y="145.0" text-anchor="middle" font-size="21" font-weight="700" fill="#245bb5" class="m">review-0-flow</text>
 <text x="741.0" y="175.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">分片 0  ·  调用路径</text>
-<path d="M557 310 L582 310 L582 151 L612 151" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M430 310 L582 310 L582 151 L612 151" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M612 151L600.5296728380684 157.11813654622506L600.5296728380684 144.88186345377494Z" fill="#245bb5"/>
 <path d="M869 151 L895 151 L895 310" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <rect x="613" y="211" width="256" height="78" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
 <text x="741.0" y="244.0" text-anchor="middle" font-size="21" font-weight="700" fill="#245bb5" class="m">review-0-evidence</text>
 <text x="741.0" y="274.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">分片 0  ·  源码证据</text>
-<path d="M557 310 L582 310 L582 250 L612 250" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M430 310 L582 310 L582 250 L612 250" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M612 250L600.5296728380684 256.11813654622506L600.5296728380684 243.88186345377494Z" fill="#245bb5"/>
 <path d="M869 250 L895 250 L895 310" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <rect x="613" y="331" width="256" height="78" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
 <text x="741.0" y="364.0" text-anchor="middle" font-size="21" font-weight="700" fill="#245bb5" class="m">review-1-flow</text>
 <text x="741.0" y="394.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">分片 1  ·  调用路径</text>
-<path d="M557 310 L582 310 L582 370 L612 370" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M430 310 L582 310 L582 370 L612 370" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M612 370L600.5296728380684 376.11813654622506L600.5296728380684 363.88186345377494Z" fill="#245bb5"/>
 <path d="M869 370 L895 370 L895 310" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <rect x="613" y="430" width="256" height="78" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
 <text x="741.0" y="463.0" text-anchor="middle" font-size="21" font-weight="700" fill="#245bb5" class="m">review-1-evidence</text>
 <text x="741.0" y="493.0" text-anchor="middle" font-size="19" font-weight="500" fill="#4b6375" class="t">分片 1  ·  源码证据</text>
-<path d="M557 310 L582 310 L582 469 L612 469" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M430 310 L582 310 L582 469 L612 469" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M612 469L600.5296728380684 475.11813654622506L600.5296728380684 462.88186345377494Z" fill="#245bb5"/>
 <path d="M869 469 L895 469 L895 310" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M895 310 L920 310" fill="none" stroke="#245bb5" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M920 310L908.5296728380684 316.11813654622506L908.5296728380684 303.88186345377494Z" fill="#245bb5"/>
 <path d="M1033 310 L1069 310" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M1069 310L1057.5296728380683 316.11813654622506L1057.5296728380683 303.88186345377494Z" fill="#04796d"/>
-<text x="304" y="318" text-anchor="middle" font-size="19" font-weight="600" fill="#a64c12" class="t">同一时刻仅跑 1 个</text>
+<text x="230" y="478" text-anchor="middle" font-size="19" font-weight="600" fill="#a64c12" class="t">同一时刻仅跑 1 个</text>
 <text x="30" y="562" text-anchor="start" font-size="21" font-weight="500" fill="#112e45" class="t">箭头表示依赖。四个复核任务互不依赖，默认最多同时运行两个。merge 等全部复核成功。</text>
 </svg>

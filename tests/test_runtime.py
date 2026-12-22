@@ -72,12 +72,15 @@ class RuntimeTests(unittest.TestCase):
             "--dag-script", "worker.py", code=2,
         ))
 
-    def test_default_graph_requires_workflow_inputs_before_scheduling(self):
+    def test_default_analyze_requires_workflow_inputs_before_scheduling(self):
         self.cli("init", self.out)
         source = self.root / "source"
         source.mkdir()
         self.assertIn("source directory", self.cli(
             "launch", "--out", self.out, "--pipeline", "callchain", code=1,
+        ))
+        self.assertIn("--joern-home", self.cli(
+            "run", source, "--out", self.out, "--entry", "entry", "--language", "c", code=1,
         ))
         self.assertIn("--opencode", self.cli(
             "run", source, "--out", self.out, "--entry", "entry", "--language", "c",
@@ -86,19 +89,44 @@ class RuntimeTests(unittest.TestCase):
         with closing(sqlite3.connect(self.out / "workspace.sqlite3")) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM attempts").fetchone()[0], 0)
 
-    def test_opencode_preflight_follows_the_selected_fanout(self):
-        config = {"source": str(self.root), "joern_home": str(self.root)}
-        registered = {
-            ("dag", "fanout"): str(self.root / "custom.py"),
-            ("agent", "review"): "builtin:review",
-        }
-        workflow.validate_handlers(config, [("builtin:graph", None)], registered)
-        with self.assertRaisesRegex(ValueError, "--opencode"):
-            workflow.validate_handlers({}, [("builtin:fanout", None)], registered)
-        with self.assertRaisesRegex(ValueError, "--opencode"):
-            workflow.validate_handlers({}, [("builtin:opencode", {"id": "generic"})], registered)
+    def test_opencode_preflight_follows_the_selected_analyze(self):
+        main = ("builtin:analyze", None, {})
+        merge = ("builtin:analyze", None, {"phase": "merge"})
+        source = {"source": str(self.root)}
+        joern = {**source, "joern_home": str(self.root)}
+        complete = {**joern, "opencode": sys.executable}
+        registered = {("agent", "review"): "builtin:review"}
+        with self.subTest(case="main phase with every tool"):
+            workflow.validate_handlers(complete, [main], registered)
+        with self.subTest(case="main phase without a source"), self.assertRaisesRegex(ValueError, "source directory"):
+            workflow.validate_handlers({}, [main], registered)
+        with self.subTest(case="main phase without joern"), self.assertRaisesRegex(ValueError, "--joern-home"):
+            workflow.validate_handlers(source, [main], registered)
+        with self.subTest(case="main phase without opencode"), self.assertRaisesRegex(ValueError, "--opencode"):
+            workflow.validate_handlers(joern, [main], registered)
         registered[("agent", "review")] = str(self.root / "custom_review.py")
-        workflow.validate_handlers({}, [("builtin:fanout", None)], registered)
+        with self.subTest(case="main phase with an external review worker"):
+            workflow.validate_handlers(joern, [main], registered)
+        registered[("agent", "review")] = "builtin:review"
+        with self.subTest(case="merge phase needs no tool"):
+            workflow.validate_handlers({}, [merge], registered)
+        with self.subTest(case="generic opencode worker"), self.assertRaisesRegex(ValueError, "--opencode"):
+            workflow.validate_handlers({}, [("builtin:opencode", {"id": "generic"}, {})], registered)
+
+    def test_analyze_phases_claim_one_slot_each(self):
+        main = {"id": "analyze", "kind": "dag", "action": "analyze", "payload": {}, "deps": []}
+        merge = {"id": "merge", "kind": "dag", "action": "analyze", "payload": {"phase": "merge"}, "deps": []}
+        handler = "builtin:analyze"
+        with self.subTest(case="main phase beside merge phase"):
+            workflow.validate_artifact_slots([(main, handler), (merge, handler)])
+        with self.subTest(case="two merge phases"), self.assertRaises(workflow.ArtifactConflict):
+            workflow.validate_artifact_slots([(merge, handler), ({**merge, "id": "other-merge"}, handler)])
+        with self.subTest(case="implicit beside explicit main phase"), self.assertRaises(workflow.ArtifactConflict):
+            workflow.validate_artifact_slots([(main, handler), ({**main, "payload": {"phase": "analyze"}}, handler)])
+        with self.subTest(case="unknown phase claims no slot"):
+            workflow.validate_artifact_slots([
+                ({**main, "id": "unknown", "payload": {"phase": "unknown"}}, handler), (main, handler), (merge, handler),
+            ])
 
     def test_distinct_reviews_cannot_claim_the_same_artifact(self):
         self.cli("init", self.out)
@@ -120,7 +148,7 @@ class RuntimeTests(unittest.TestCase):
         (self.out / "graph.json").write_text(json.dumps({
             "entry": "entry", "entry_id": "entry", "edges": [], "shard_count": 0,
         }), encoding="utf-8")
-        tasks = [{"id": "first", "kind": "dag", "action": "merge", "payload": {}, "deps": []}]
+        tasks = [{"id": "first", "kind": "dag", "action": "analyze", "payload": {"phase": "merge"}, "deps": []}]
         workspace = self.out / "workspace.sqlite3"
         with closing(sqlite3.connect(workspace)) as db, db:
             db.execute("INSERT INTO pipelines VALUES ('merge-only', ?)", (json.dumps(tasks),))
@@ -129,16 +157,55 @@ class RuntimeTests(unittest.TestCase):
         report = self.out / "report.json"
         before = report.read_bytes()
 
-        tasks.append({"id": "second", "kind": "dag", "action": "other-merge", "payload": {}, "deps": ["first"]})
+        tasks.append({"id": "second", "kind": "dag", "action": "other-merge", "payload": {"phase": "merge"},
+                      "deps": ["first"]})
         fixture = Path(__file__).with_name("pipeline_worker.py").resolve()
         with closing(sqlite3.connect(workspace)) as db, db:
-            db.execute("UPDATE workers SET handler=? WHERE kind='dag' AND action='merge'", (str(fixture),))
-            db.execute("INSERT INTO workers VALUES ('dag', 'other-merge', 'builtin:merge')")
+            db.execute("UPDATE workers SET handler=? WHERE kind='dag' AND action='analyze'", (str(fixture),))
+            db.execute("INSERT INTO workers VALUES ('dag', 'other-merge', 'builtin:analyze')")
             db.execute("UPDATE pipelines SET tasks_json=? WHERE name='merge-only'", (json.dumps(tasks),))
 
         self.assertIn("artifact slot conflict", self.cli("resume", self.out, code=1))
         self.assertEqual(self.cli("status", self.out), result)
         self.assertEqual(report.read_bytes(), before)
+
+    def test_old_workspace_without_risk_mark_is_rejected(self):
+        self.cli("init", self.out)
+        workspace = self.out / "workspace.sqlite3"
+        with closing(sqlite3.connect(workspace)) as db, db:
+            db.execute("DROP TABLE risk_mark")
+        before = {path.name: path.read_bytes() for path in self.out.iterdir()}
+
+        def unchanged():
+            self.assertEqual({path.name: path.read_bytes() for path in self.out.iterdir()}, before)
+
+        for command in (
+            ("init", self.out), ("status", self.out), ("stop", self.out), ("resume", self.out),
+            ("launch", "--out", self.out, "--pipeline", "callchain"),
+            ("run", self.root, "--out", self.out, "--entry", "e", "--language", "c"),
+        ):
+            with self.subTest(command=command):
+                self.assertIn("incomplete workspace database", self.cli(*command, code=1))
+                unchanged()
+        self.cli("catalog-init", workspace, code=1)
+        unchanged()
+
+    def test_default_timeout_is_1800_seconds(self):
+        tasks = [{"id": "merge", "kind": "dag", "action": "analyze", "payload": {"phase": "merge"}, "deps": []}]
+        for name, arguments, timeout in (("default", (), 1800), ("explicit", ("--timeout", 5), 5)):
+            with self.subTest(timeout=name):
+                out = self.root / name
+                self.cli("init", out)
+                (out / "graph.json").write_text(json.dumps({
+                    "entry": "entry", "entry_id": "entry", "edges": [], "shard_count": 0,
+                }), encoding="utf-8")
+                with closing(sqlite3.connect(out / "workspace.sqlite3")) as db, db:
+                    db.execute("INSERT INTO pipelines VALUES ('merge-only', ?)", (json.dumps(tasks),))
+                result = self.cli("launch", "--out", out, "--pipeline", "merge-only", *arguments)
+                self.assertEqual(result["state"], "succeeded")
+                with closing(sqlite3.connect(out / "workspace.sqlite3")) as db:
+                    self.assertEqual(json.loads(db.execute("SELECT config FROM run").fetchone()[0])["timeout"],
+                                     timeout)
 
     def test_invalid_workspace_headers_are_rejected_before_sqlite_connect(self):
         self.out.mkdir()

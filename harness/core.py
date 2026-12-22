@@ -21,7 +21,7 @@ HISTORY = "docs/harness/history.jsonl"
 DECISIONS = "docs/harness/decisions/"
 KNOWLEDGE = {"README.md", "docs/architecture.md", "docs/harness/knowledge.md"}
 REQUIRED = {*KNOWLEDGE, "AGENTS.md", "docs/harness/README.md"}
-SKIP = {".git", ".omx", ".tools", ".runs", ".venv", "venv", ".idea", ".vscode",
+SKIP = {".git", ".omx", ".omc", ".tools", ".runs", ".venv", "venv", ".idea", ".vscode",
         "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules"}
 GENERATED = {CURRENT, HISTORY}
 

@@ -37,6 +37,7 @@
 <path d="M467 400 L158 400 L158 226" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6"/>
 <path d="M158 226L164.11813654622506 237.47032716193158L151.88186345377494 237.47032716193158Z" fill="#04796d"/>
 <path d="M1029 447 L1029 484 L158 484 L158 400" fill="none" stroke="#04796d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6"/>
-<text x="303" y="384" text-anchor="middle" font-size="19" font-weight="600" fill="#04796d" class="t">resume 重新排队</text>
+<text x="303" y="366" text-anchor="middle" font-size="19" font-weight="600" fill="#04796d" class="t">resume 重新排队</text>
+<text x="303" y="388" text-anchor="middle" font-size="17" font-weight="500" fill="#04796d" class="t">删除未成功任务的风险点记录</text>
 <text x="31" y="535" text-anchor="start" font-size="20" font-weight="500" fill="#4b6375" class="t">虚线表示恢复操作。异常退出后遗留的 running 任务也会回到 queued，历史尝试保留。</text>
 </svg>

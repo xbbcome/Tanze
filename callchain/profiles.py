@@ -74,9 +74,9 @@ def seed_profiles(db):
         ("review-rules", "rule", "review-rules", (root / "AGENTS.md").read_text(encoding="utf-8")),
         ("review-skill", "skill", "callchain-evidence",
          (root / ".opencode/skills/callchain-evidence/SKILL.md").read_text(encoding="utf-8")),
-        ("review-evidence", "mcp", "evidence", _json({"command": ["{evidence}"], "tools": ["evidence_snapshot"]})),
+        ("review-evidence", "mcp", "evidence", _json({"command": ["{evidence}"], "tools": ["evidence_snapshot", "evidence_save_risks"]})),
         ("summarize-prompt", "prompt", "summarize-prompt",
-         "Summarize the supplied input. Preserve the important facts and follow the requested format."),
+         "总结给定的输入。保留重要事实，并遵循要求的格式。"),
     ]
     db.executemany("INSERT INTO resources VALUES (?, ?, ?, ?, NULL)", resources)
     db.executemany("INSERT INTO profile_resources VALUES (?, ?, ?)", [
@@ -138,7 +138,7 @@ def _resource(kind, name, content, path):
                 or not isinstance(tools, list) or not tools or any(not _safe_name(tool) for tool in tools)
                 or len(set(tools)) != len(tools)):
             raise ValueError("invalid MCP resource command or tool permissions")
-        if "{evidence}" in command and (command != ["{evidence}"] or tools != ["evidence_snapshot"]):
+        if "{evidence}" in command and (command != ["{evidence}"] or set(tools) != {"evidence_snapshot", "evidence_save_risks"}):
             raise ValueError("invalid evidence MCP command or tool permissions")
         content = {"command": command, "tools": tools}
     return kind, name, content

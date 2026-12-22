@@ -1,5 +1,6 @@
 """Subprocess fixture for scheduler fault and timing tests."""
 
+from contextlib import closing
 import json
 import os
 import subprocess
@@ -7,10 +8,25 @@ import sys
 import time
 from pathlib import Path
 
+from callchain import riskmarks
+
 
 def task(task_id, deps, kind="dag"):
-    action = task_id if kind == "dag" else "fixture-review"
+    action = "analyze" if kind == "dag" else "fixture-review"
     return {"id": task_id, "kind": kind, "action": action, "payload": {}, "deps": deps}
+
+
+def record(out, task_id, attempt):
+    with closing(riskmarks.open_workspace(out)) as db:
+        # The rows this attempt found on arrival: a failed attempt must already have lost its own.
+        rows = sorted(tuple(row) for row in db.execute("SELECT task_id, number FROM risk_mark"))
+        (out / f"{task_id}.{attempt}.prior.json").write_text(json.dumps(rows), encoding="utf-8")
+        riskmarks.upsert_review_marks(
+            db, task_id=task_id, number=attempt, shard=0, role="flow",
+            marks=[{"edge_id": "fixture-edge", "category": "other", "severity": "low", "confidence": "low",
+                    "verdict": "confirmed", "title": "fixture", "explanation": "fixture", "cwe": None}],
+            edge_ids={"fixture-edge"},
+        )
 
 
 def startup(request):
@@ -18,44 +34,44 @@ def startup(request):
 
 
 def run(request):
-    task_id = request["id"]
+    out, task_id, attempt = Path(request["config"]["out"]), request["id"], request["attempt"]
+    record(out, task_id, attempt)
     entry = request["config"]["entry"]
-    out = Path(request["config"]["out"])
-    attempt = request["attempt"]
     names = ("DS-API-KEY", "DEEPSEEK_API_KEY")
     (out / f"{task_id}.env.json").write_text(
         json.dumps([name in os.environ for name in names]), encoding="utf-8",
     )
     spawn = []
     files = []
-    if task_id == "graph":
+    if task_id == "analyze":
         if entry == "parallel":
-            side = task("side", ["graph"]) | {"action": "screen"}
-            spawn = [task("fanout", ["graph"]), side, side]
+            side = task("side", ["analyze"])
+            reviews = [task(f"review-{index}", ["analyze"], kind="agent") for index in range(3)]
+            merge = task("merge", [item["id"] for item in reviews]) | {"payload": {"phase": "merge"}}
+            spawn = [side, side, *reviews, merge]
         elif entry == "cycle":
-            spawn = [task("ok", ["graph"]), task("cycle", ["cycle"])]
+            spawn = [task("ok", ["analyze"]), task("cycle", ["cycle"])]
         elif entry == "unknown":
-            spawn = [task("ok", ["graph"]), task("unknown", ["absent"])]
+            spawn = [task("ok", ["analyze"]), task("unknown", ["absent"])]
         elif entry == "conflict":
-            spawn = [task("ok", ["graph"]), task("graph", []) | {"action": "different"}]
+            spawn = [task("ok", ["analyze"]), task("analyze", []) | {"action": "different"}]
         elif entry == "files":
-            spawn = [task("ok", ["graph"])]
-            files = ["graph.env.json", "../outside"]
+            spawn = [task("ok", ["analyze"])]
+            files = ["analyze.env.json", "../outside"]
         elif entry == "artifact":
-            spawn = [task(f"screen-{number}", ["graph"]) | {
-                "action": "builtin-screen", "payload": {"index": 0},
+            spawn = [task(f"duplicate-{number}", ["analyze"], kind="agent") | {
+                "action": "review", "payload": {"index": 0, "role": "flow"},
             } for number in range(2)]
-            files = ["graph.env.json"]
+            files = ["analyze.env.json"]
         elif entry == "io-failure":
             print("fixture stderr marker", file=sys.stderr)
             raise RuntimeError("failed worker")
+        elif entry == "risk-fail":
+            raise RuntimeError("risk mark failure")
         else:
-            spawn = [task("merge", ["graph"])]
+            spawn = [task("merge", ["analyze"]) | {"payload": {"phase": "merge"}}]
         if entry in ("cycle", "unknown", "conflict"):
-            files = ["graph.env.json"]
-    elif task_id == "fanout":
-        spawn = [task(f"review-{i}", ["fanout"], kind="agent") for i in range(3)]
-        spawn.append(task("merge", [item["id"] for item in spawn]))
+            files = ["analyze.env.json"]
     elif task_id == "side" and attempt == 1:
         print("fixture stderr marker", file=sys.stderr)
         raise RuntimeError("intentional first-attempt failure")

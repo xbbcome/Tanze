@@ -28,8 +28,12 @@ class ProfileTests(unittest.TestCase):
             self.assertEqual(review, snapshot.resolve(agent_task("review", role="evidence")))
             summarize = snapshot.resolve(agent_task("summarize", role="flow"))
         self.assertEqual(review["id"], "review")
-        self.assertEqual(review["mcp"]["evidence"]["tools"], ["evidence_snapshot"])
+        self.assertEqual(review["mcp"]["evidence"]["tools"], ["evidence_snapshot", "evidence_save_risks"])
+        self.assertTrue(review["prompts"][0].startswith("在调用图分片中检出并核实安全风险点"))
+        self.assertEqual(review["rules"][0].splitlines()[0], "# 安全风险点复核")
+        self.assertIn("confirmed：代码支持该风险", review["skills"]["callchain-evidence"])
         self.assertEqual(summarize["id"], "summarize")
+        self.assertEqual(summarize["prompts"], ["总结给定的输入。保留重要事实，并遵循要求的格式。"])
         self.assertEqual(summarize["mcp"], {})
         self.assertEqual(summarize["skills"], {})
         self.assertNotIn("secret-value", json.dumps(review))
@@ -39,6 +43,29 @@ class ProfileTests(unittest.TestCase):
         for override in ("profile", "model", "agent", "env", "mcp", "rules", "skills", "prompts"):
             with self.subTest(override=override), self.assertRaisesRegex(ValueError, "override"):
                 snapshot.resolve(agent_task("review", **{override: "bad"}))
+
+    def test_evidence_resource_requires_both_builtin_tools(self):
+        valid = {"command": ["{evidence}"], "tools": ["evidence_snapshot", "evidence_save_risks"]}
+        rejected = [
+            {"command": ["{evidence}"], "tools": ["evidence_snapshot"]},
+            {"command": ["{evidence}"], "tools": ["evidence_snapshot", "evidence_save_risks", "extra"]},
+            {"command": ["python", "{evidence}"], "tools": ["evidence_snapshot", "evidence_save_risks"]},
+        ]
+
+        def use(content):
+            with self.db:
+                self.db.execute("UPDATE resources SET content=? WHERE id='review-evidence'", (json.dumps(content),))
+
+        for content in rejected:
+            use(content)
+            with self.subTest(content=content), self.assertRaisesRegex(
+                    ValueError, "invalid evidence MCP command or tool permissions"):
+                load_catalog(self.path)
+            use(valid)
+        custom = {"command": ["custom-tool"], "tools": ["evidence_snapshot"]}
+        use(custom)
+        self.assertEqual(load_catalog(self.path).resolve(agent_task("review"))["mcp"]["evidence"], custom)
+        use(valid)
 
     def test_shared_resources_sort_and_file_edits_change_only_new_snapshots(self):
         prompt = self.path.with_name("shared.txt")

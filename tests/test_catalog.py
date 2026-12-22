@@ -9,7 +9,7 @@ from unittest.mock import patch
 from callchain.catalog import connect, init_catalog, load_catalog, reconcile, validate_graph
 
 
-def task(task_id, deps=(), *, action="graph", payload=None):
+def task(task_id, deps=(), *, action="analyze", payload=None):
     return {
         "id": task_id, "kind": "dag", "action": action,
         "payload": {} if payload is None else payload, "deps": list(deps),
@@ -27,19 +27,20 @@ class CatalogTests(unittest.TestCase):
     def test_initialization_preserves_edits_and_loads_custom_entry(self):
         init_catalog(self.catalog)
         default = load_catalog(self.catalog)
-        self.assertEqual(default.tasks, [task("graph")])
-        self.assertEqual(default.handlers["dag", "graph"], "builtin:graph")
+        self.assertEqual(default.tasks, [task("analyze")])
+        self.assertEqual(set(default.handlers), {("dag", "analyze"), ("agent", "review"), ("agent", "summarize")})
+        self.assertEqual(default.handlers["dag", "analyze"], "builtin:analyze")
 
         custom = [task("entry"), task("next", ["entry"])]
         with closing(sqlite3.connect(self.catalog)) as db, db:
-            db.execute("UPDATE workers SET handler=? WHERE kind='dag' AND action='graph'", (str(self.script),))
+            db.execute("UPDATE workers SET handler=? WHERE kind='dag' AND action='analyze'", (str(self.script),))
             db.execute("UPDATE pipelines SET tasks_json=? WHERE name='callchain'", (json.dumps(custom),))
             db.execute("INSERT INTO pipelines VALUES (?, ?)", ("single", json.dumps(custom[:1])))
         init_catalog(self.catalog)
         self.assertEqual(load_catalog(self.catalog).tasks, custom)
         snapshot = load_catalog(self.catalog, "single")
         self.assertEqual(snapshot.tasks, custom[:1])
-        self.assertEqual(snapshot.handlers["dag", "graph"], str(self.script))
+        self.assertEqual(snapshot.handlers["dag", "analyze"], str(self.script))
 
     def test_existing_connection_can_initialize_and_load_in_its_transaction(self):
         with closing(sqlite3.connect(":memory:")) as db:
@@ -47,7 +48,7 @@ class CatalogTests(unittest.TestCase):
             db.execute("BEGIN")
             init_catalog(db)
             self.assertTrue(db.in_transaction)
-            self.assertEqual(load_catalog(db).tasks, [task("graph")])
+            self.assertEqual(load_catalog(db).tasks, [task("analyze")])
             db.rollback()
             self.assertEqual(db.execute("SELECT name FROM sqlite_master").fetchall(), [("run",)])
 
@@ -55,10 +56,10 @@ class CatalogTests(unittest.TestCase):
         init_catalog(self.catalog)
         with closing(sqlite3.connect(self.catalog)) as db:
             with db:
-                db.execute("DELETE FROM workers WHERE action='graph'")
+                db.execute("DELETE FROM workers WHERE action='analyze'")
                 db.execute("DELETE FROM pipelines WHERE name='callchain'")
             init_catalog(db)
-            self.assertEqual(db.execute("SELECT * FROM workers WHERE action='graph'").fetchall(), [])
+            self.assertEqual(db.execute("SELECT * FROM workers WHERE action='analyze'").fetchall(), [])
             self.assertEqual(db.execute("SELECT * FROM pipelines").fetchall(), [])
 
     def test_pipeline_and_handlers_read_from_one_snapshot(self):
@@ -69,7 +70,7 @@ class CatalogTests(unittest.TestCase):
             def edit_before_worker_query(statement):
                 if statement == "SELECT kind, action, handler FROM workers":
                     with writer:
-                        writer.execute("UPDATE workers SET handler=? WHERE kind='dag' AND action='graph'",
+                        writer.execute("UPDATE workers SET handler=? WHERE kind='dag' AND action='analyze'",
                                        (str(self.script),))
                         writer.execute("UPDATE pipelines SET tasks_json=? WHERE name='callchain'",
                                        (json.dumps([task("new")]),))
@@ -77,12 +78,12 @@ class CatalogTests(unittest.TestCase):
 
             reader.set_trace_callback(edit_before_worker_query)
             snapshot = load_catalog(reader)
-            self.assertEqual(snapshot.tasks, [task("graph")])
-            self.assertEqual(snapshot.handlers["dag", "graph"], "builtin:graph")
+            self.assertEqual(snapshot.tasks, [task("analyze")])
+            self.assertEqual(snapshot.handlers["dag", "analyze"], "builtin:analyze")
             self.assertEqual(snapshot.profiles["agent", "review"]["model"], "deepseek/deepseek-flash")
         updated = load_catalog(self.catalog)
         self.assertEqual(updated.tasks, [task("new")])
-        self.assertEqual(updated.handlers["dag", "graph"], str(self.script))
+        self.assertEqual(updated.handlers["dag", "analyze"], str(self.script))
         self.assertEqual(updated.profiles["agent", "review"]["model"], "provider/changed")
 
     def test_typed_headers_and_rejection_before_sqlite_connect(self):
@@ -124,7 +125,7 @@ class CatalogTests(unittest.TestCase):
             db.execute("PRAGMA journal_mode=WAL")
             init_catalog(db)
             with closing(connect(workspace, workspace=True)) as reader:
-                self.assertEqual(load_catalog(reader).tasks, [task("graph")])
+                self.assertEqual(load_catalog(reader).tasks, [task("analyze")])
         for path, is_workspace in ((self.catalog, False), (workspace, True)):
             healthy = path.read_bytes()
             page_size = int.from_bytes(healthy[16:18], "big")
@@ -150,11 +151,11 @@ class CatalogTests(unittest.TestCase):
             for handler in ("builtin:missing", "relative.py", str(self.script.with_name("missing.py"))):
                 with self.subTest(handler=handler):
                     with db:
-                        db.execute("UPDATE workers SET handler=? WHERE kind='dag' AND action='graph'", (handler,))
+                        db.execute("UPDATE workers SET handler=? WHERE kind='dag' AND action='analyze'", (handler,))
                     with self.assertRaisesRegex(ValueError, "handler"):
                         load_catalog(self.catalog)
             with db:
-                db.execute("DELETE FROM workers WHERE kind='dag' AND action='graph'")
+                db.execute("DELETE FROM workers WHERE kind='dag' AND action='analyze'")
             with self.assertRaisesRegex(ValueError, "handler"):
                 load_catalog(self.catalog)
 
@@ -162,12 +163,23 @@ class CatalogTests(unittest.TestCase):
         init_catalog(self.catalog)
         with closing(sqlite3.connect(self.catalog)) as db:
             with db:
-                db.execute("INSERT INTO workers VALUES ('dag', 'custom-screen', 'builtin:screen')")
-            self.assertEqual(load_catalog(self.catalog).handlers["dag", "custom-screen"], "builtin:screen")
+                db.execute("INSERT INTO workers VALUES ('dag', 'custom-analyze', 'builtin:analyze')")
+            self.assertEqual(load_catalog(self.catalog).handlers["dag", "custom-analyze"], "builtin:analyze")
             with db:
-                db.execute("INSERT INTO workers VALUES ('agent', 'custom-screen', 'builtin:screen')")
+                db.execute("INSERT INTO workers VALUES ('agent', 'custom-analyze', 'builtin:analyze')")
             with self.assertRaisesRegex(ValueError, "handler"):
                 load_catalog(self.catalog)
+            with db:
+                db.execute("DELETE FROM workers WHERE action='custom-analyze'")
+            for handler in ("builtin:graph", "builtin:screen", "builtin:fanout", "builtin:merge"):
+                with self.subTest(handler=handler):
+                    with db:
+                        db.execute("INSERT INTO workers VALUES ('dag', ?, ?)",
+                                   (f"custom-{handler.removeprefix('builtin:')}", handler))
+                    with self.assertRaisesRegex(ValueError, "handler"):
+                        load_catalog(self.catalog)
+                    with db:
+                        db.execute("DELETE FROM workers WHERE handler=?", (handler,))
 
     def test_invalid_graphs(self):
         cases = [

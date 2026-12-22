@@ -51,6 +51,7 @@ trace = {
     "rules": "instructions" in config, "mcp": "mcp" in config, "skills": (folder / "skills").exists(),
     "server_order": list(config.get("mcp", {}).get("servers", {})),
     "skill_order": [item["resource"] for item in config["permissions"] if item["action"] == "skill"],
+    "mcp_command": config.get("mcp", {}).get("servers", {}).get("evidence", {}).get("command"),
     "review_key": os.environ.get("DEEPSEEK_API_KEY") == "fake-review",
     "summary_key": os.environ.get("SUMMARY_API_KEY") == "fake-summary",
     "isolated": Path(os.environ["HOME"]).is_relative_to(root) and "HOST_ONLY_KEY" not in os.environ,
@@ -75,7 +76,7 @@ if agent == "callchain-review":
     event("tool_use", {"tool": "skill", "state": {
         "status": "completed", "input": {"id": "callchain-evidence"},
     }})
-    event("text", {"text": '{"summary":"REVIEW_DISK_ONLY","judgments":[]}'})
+    event("text", {"text": '{"summary":"REVIEW_DISK_ONLY","saved":0}'})
 else:
     (out / "summary-started").touch()
     if "Updated summary instructions" not in agent_text:
@@ -122,10 +123,10 @@ class AgentIntegrationTests(unittest.TestCase):
             executable.write_text(f"#!{sys.executable}\n{_FAKE}", encoding="utf-8")
             executable.chmod(0o700)
         analysis.write_json(out / "shards/0.json", {"entry": "fixture", "edges": []})
-        analysis.write_json(out / "screens/0.json", {
-            "input_sha256": analysis.screen_fingerprint((out / "shards/0.json").read_bytes()),
-            "model": analysis.MODEL, "request_id": "offline", "summary": "Fixture", "judgments": [],
-        })
+        analysis.write_json(out / "screens/0.json", analysis.screen_artifact(
+            (out / "shards/0.json").read_bytes(),
+            {"summary": "Fixture", "risks": [], "dropped": 0, "model": analysis.MODEL, "request_id": "offline"},
+        ))
         entry = [{"id": "start", "kind": "dag", "action": "dispatch", "deps": [], "payload": {}}]
         with closing(sqlite3.connect(database)) as db, db:
             db.execute("INSERT INTO workers VALUES ('dag', 'dispatch', ?)", (str(plugin),))
@@ -190,6 +191,11 @@ class AgentIntegrationTests(unittest.TestCase):
         self.assertFalse(review["summary_key"])
         self.assertEqual(review["server_order"], ["evidence", "z", "a"])
         self.assertEqual(review["skill_order"], ["callchain-evidence", "z", "a"])
+        mcp_command = review["mcp_command"]
+        self.assertEqual(len(mcp_command), 9)
+        self.assertTrue(mcp_command[1].endswith("evidence_mcp.py"))
+        self.assertTrue(mcp_command[2].endswith("workspace.sqlite3"))
+        self.assertEqual(mcp_command[3:7], ["check", "1", "0", "flow"])
         summaries = [item for item in traces if item["agent"] == "summarize"]
         self.assertEqual(len(summaries), 2)
         for summary in summaries:

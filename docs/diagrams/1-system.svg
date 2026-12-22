@@ -40,13 +40,14 @@
 <text x="205.0" y="514.5" text-anchor="middle" font-size="20" font-weight="500" fill="#4b6375" class="t">生成后续任务  ·  并发上限 1</text>
 <rect x="428" y="436" width="358" height="109" rx="12" fill="#eaf2ff" stroke="#a6c4ed" stroke-width="2"/>
 <text x="607.0" y="484.5" text-anchor="middle" font-size="25" font-weight="700" fill="#245bb5" class="t">Agent Worker</text>
-<text x="607.0" y="514.5" text-anchor="middle" font-size="20" font-weight="500" fill="#4b6375" class="t">执行指定任务  ·  默认并发 2</text>
+<text x="607.0" y="514.5" text-anchor="middle" font-size="20" font-weight="500" fill="#4b6375" class="t">模型经 MCP 工具读写风险点</text>
 <rect x="888" y="291" width="280" height="254" rx="12" fill="#ffffff" stroke="#bdceda" stroke-width="2"/>
 <text x="1028" y="343" text-anchor="middle" font-size="26" font-weight="700" fill="#112e45" class="t">磁盘文件</text>
-<text x="1028" y="389" text-anchor="middle" font-size="22" font-weight="500" fill="#4b6375" class="t">调用图与分片</text>
-<text x="1028" y="428" text-anchor="middle" font-size="22" font-weight="500" fill="#4b6375" class="t">初筛与复核正文</text>
-<text x="1028" y="467" text-anchor="middle" font-size="22" font-weight="500" fill="#4b6375" class="t">报告与摘要</text>
-<text x="1028" y="506" text-anchor="middle" font-size="22" font-weight="500" fill="#4b6375" class="t">每次尝试的日志</text>
+<text x="1028" y="383" text-anchor="middle" font-size="22" font-weight="500" fill="#4b6375" class="t">调用图与分片</text>
+<text x="1028" y="420" text-anchor="middle" font-size="22" font-weight="500" fill="#4b6375" class="t">初筛摘要与复核溯源</text>
+<text x="1028" y="457" text-anchor="middle" font-size="22" font-weight="500" fill="#4b6375" class="t">风险点表</text>
+<text x="1028" y="494" text-anchor="middle" font-size="22" font-weight="500" fill="#4b6375" class="t">报告与摘要</text>
+<text x="1028" y="531" text-anchor="middle" font-size="22" font-weight="500" fill="#4b6375" class="t">每次尝试的日志</text>
 <path d="M787 338 L887 338" fill="none" stroke="#a64c12" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
 <path d="M887 338L875.5296728380684 344.11813654622506L875.5296728380684 331.88186345377494Z" fill="#a64c12"/>
 <text x="837" y="320" text-anchor="middle" font-size="20" font-weight="600" fill="#a64c12" class="t">写入</text>

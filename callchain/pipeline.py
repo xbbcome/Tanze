@@ -12,12 +12,12 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import catalog, workflow
+from . import catalog, riskmarks, workflow
 from .builtins import worker_env
 
 
 _ROOT = Path(__file__).resolve().parent.parent
-_DB = "workspace.sqlite3"
+_DB = riskmarks.WORKSPACE_DB
 _MAX_RESPONSE = 8 * 1024 * 1024
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS run (
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS files (
     PRIMARY KEY (task_id, number, path),
     FOREIGN KEY (task_id, number) REFERENCES attempts(task_id, number)
 );
-"""
+""" + riskmarks.DDL
 
 
 def _json(value):
@@ -99,6 +99,7 @@ _WORKSPACE_COLUMNS = {
     "run_catalog": {"id", "path", "name"},
     "attempt_definitions": {"task_id", "number", "definition", "handler", "profile_id", "profile_hash"},
     "files": {"task_id", "number", "path"},
+    **riskmarks.COLUMNS,
 }
 
 
@@ -386,7 +387,7 @@ class _Child:
             self.process = subprocess.Popen(
                 [sys.executable, "-m", "callchain.worker"], cwd=_ROOT,
                 stdin=subprocess.PIPE, stdout=self.stdout, stderr=stderr,
-                env=worker_env(handler, profile), **options,
+                env=worker_env(handler, profile, task["payload"]), **options,
                 start_new_session=os.name != "nt",
                 creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
             )
@@ -497,6 +498,7 @@ def _finish(db, task_id, number, config, snapshot, *, response=None, error=None)
     with _transaction(db):
         if _run(db)["stop_requested"]:
             return
+        riskmarks.delete_attempt(db, task_id, number)
         failures = db.execute("SELECT failures FROM tasks WHERE id=?", (task_id,)).fetchone()[0] + 1
         final = failures >= config["attempts"]
         db.execute("UPDATE tasks SET state=?, failures=?, error=?, available=? WHERE id=?",
@@ -508,6 +510,7 @@ def _finish(db, task_id, number, config, snapshot, *, response=None, error=None)
 
 def _interrupt(db, state):
     with _transaction(db):
+        riskmarks.delete_unfinished(db)
         db.execute("UPDATE attempts SET state='interrupted', ended=? WHERE state='running'", (time.time(),))
         db.execute("UPDATE tasks SET state='interrupted' WHERE state='running'")
         db.execute("UPDATE run SET state=?, stop_requested=0", (state,))
@@ -600,10 +603,10 @@ def _prepare(db, current, catalog_path, name, config):
         name = stored_name
     snapshot = catalog.load_catalog(path if path is not None else db, name)
     catalog.reconcile(db, snapshot.tasks)
-    pending = [
-        _resolve(json.loads(row["definition"]), snapshot)
-        for row in db.execute("SELECT definition FROM tasks WHERE state<>'succeeded'")
-    ]
+    pending = []
+    for row in db.execute("SELECT definition FROM tasks WHERE state<>'succeeded'"):
+        definition = json.loads(row["definition"])
+        pending.append((*_resolve(definition, snapshot), definition["payload"]))
     _validate_artifact_slots(db, snapshot)
     workflow.validate_handlers(config, pending, snapshot.handlers)
     return snapshot
@@ -635,6 +638,7 @@ def execute(out, config=None, *, catalog_path=None, name=None):
             if current is None:
                 db.execute("INSERT INTO run VALUES (1, ?, ?, 'running', 0)", (_json(config), fingerprint))
             elif db.execute("SELECT 1 FROM tasks WHERE state<>'succeeded'").fetchone():
+                riskmarks.delete_unfinished(db)
                 db.execute("UPDATE attempts SET state='interrupted', ended=? WHERE state='running'",
                            (time.time(),))
                 db.execute("""UPDATE tasks SET state='queued', available=0, failures=0

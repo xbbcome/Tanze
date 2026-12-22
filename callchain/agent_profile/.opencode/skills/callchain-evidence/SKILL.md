@@ -1,6 +1,13 @@
 ---
 name: callchain-evidence
-description: Interpret static call graph edges and source evidence
+description: 依据静态调用边和源码证据判断安全风险点
 ---
 
-Use each edge ID to connect a conclusion to a call site. Check the stable function identifiers before connecting edges. A null location is unknown. An unresolved target stays unresolved. An edge shows a statically possible call. Execution of a particular branch requires separate evidence. Keep conclusions local to this shard. The report reconstructs paths across shards.
+用调用边 ID 把一条记录对应到一个调用点。关联调用边之前先核对稳定的函数标识。位置为 null 表示未知。目标未解析时按未解析处理：被调用函数的函数体不是证据。一条调用边表示静态上可能的调用，并不能证明该分支会执行。
+
+判断一个风险点：
+- confirmed：代码支持该风险，即调用点代码或被调用函数的已知语义明确支持该弱点。
+- rejected：代码不支持该风险，即可见代码与该说法矛盾，例如实参是常量、该值在调用前已被校验，或被调用函数与该类别无关。
+- uncertain：本分片的证据不足，起决定作用的证据不在本分片内。
+
+每条（edge_id, category）组合记录一个风险点。结论只限于本分片。跨分片的路径由报告重建，所有数量由报告计算。
